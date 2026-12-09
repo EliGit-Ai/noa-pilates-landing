@@ -1,5 +1,5 @@
-const cacheName='nima-first-klick-v1';
-const files=['./index.html','./manifest.webmanifest','./main.css','./content.js','./icons.js','./app.js','./cafe.webp','./Regular.woff','./Bold.woff','./mark.svg','./192.png','./512.png','./safe.png'];
+const cacheName='nima-first-klick-course-v1';
+const files=['./index.html','./manifest.webmanifest','./main.css','./content.js','./lessons.js','./course.js','./icons.js','./app.js','./cafe.webp','./Regular.woff','./Bold.woff','./mark.svg','./192.png','./512.png','./safe.png'];
 const urls=files.map(f=>new URL(f,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const c=await caches.open(cacheName);

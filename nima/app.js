@@ -4,7 +4,7 @@ let db=blank(),persistent=true;
 try{Object.assign(db,JSON.parse(localStorage.getItem(key)||'{}'));localStorage.setItem(key,JSON.stringify(db))}catch{persistent=false}
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 let notice,timer,install,offline=false,route='',filter=-1,si=0,st=0,chosen=0,session=null,prep={place:0,step:0,text:'',done:false},logForm=null,voiceURL='',rec=null,stream=null,serial=0,timeout,showHint=false;
-const tabs=[['home','home','היום'],['train','chat','תרגול'],['styles','book','סגנונות'],['tasks','target','משימות'],['progress','stats','התקדמות']];
+const tabs=[['home','home','היום'],['course','book','קורס'],['train','chat','תרגול'],['styles','spark','סגנונות'],['tasks','target','משימות'],['progress','stats','התקדמות']];
 const btn=(a,t,k='',c='sec',more='')=>'<button data-a="'+a+'" class="'+c+'" '+more+'>'+(k?ic(k):'')+t+'</button>';
 const iconBtn=(a,k,title)=>btn(a,'',k,'round','aria-label="'+title+'" title="'+title+'"');
 const badge=(k,c='')=>'<span class="badge '+c+'">'+ic(k,25)+'</span>';
@@ -24,18 +24,11 @@ function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{persisten
 function navigate(to){if(location.hash.slice(1)===to)render();else location.hash=to}
 function close(){if(dlg.open)dlg.close()}
 function modal(t,s){dlg.innerHTML='<div class="stack"><div class="between"><h2 id="modalTitle">'+t+'</h2>'+iconBtn('close','x','סגירה')+'</div>'+s+'</div>';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
-function home(){
- const i=nextTask(),n=sessions().length,s=styles[db.style];
- return '<section class="hero"><img src="./cafe.webp" alt=""><div class="copy"><div class="meta"><span class="tag">'+ic('spark',18)+' האימון היומי</span>'+ic('clock',17)+' כ־3 דקות</div><h1>'+scenes[n%scenes.length].title+'</h1><p>'+scenes[n%scenes.length].intro+'</p>'+btn('start:'+(n%scenes.length)+':-1','להתחיל לתרגל','play','pri')+'</div></section>'+
- '<section class="stack"><div class="between"><h2>מה בא לך לתרגל?</h2>'+btn('go:train','כל המצבים','','text small')+'</div><div class="grid">'+stages.map((t,i)=>btn('filter:'+i,art(i)+'<span><b>'+t+'</b><small>'+sub[i]+'</small></span>','','tile')).join('')+'</div></section>'+
- '<div class="two">'+item('go:prep','wind','רגע לפני מפגש','דקה להירגע ולבחור איך להתחיל','teal')+item('task:'+i,'target','המשימה שלי',tasks[i][0],'gold')+'</div>'+
- btn('go:styles',badge(s[2])+'<span><b>הסגנון שלי</b><small>'+s[0]+' · '+s[1]+'</small></span><span class="left">החלפה</span>','','strip')+
- (session&&!session.finished?btn('go:talk','לחזור לתרגול שהתחלתי','repeat'):'');
-}
+function home(){return schoolHome()}
 let cue=0,answer=-1;
 function cuePage(){let [line,why,correct]=cues[cue];return btn('go:train','כל התרגולים','chat','text')+title('איך ממשיכים מכאן?','שים לב למילים ולמה שקורה בפועל. כשיש ספק, אפשר להאט או לסיים בנעימות.')+card('<b>מצב '+(cue+1)+' מתוך '+cues.length+'</b>'+meter(cue+1,cues.length)+'<p class="big">'+line+'</p>'+cueOptions.map((t,i)=>chip('answer:'+i,t,answer===i)).join('')+(answer<0?'':'<div role="status" class="info green"><b>'+(answer===correct?'זו בחירה שמתאימה לרגע הזה':'אפשר לשקול גם את האפשרות ״'+cueOptions[correct]+'״')+'</b><p>'+why+'</p></div>'+btn('nextCue',cue===cues.length-1?'סיום התרגול':'למצב הבא','','pri')))}
 function train(){return title('תרגול פנים אל פנים','בחר שיחה מלאה או רגע אחד שתרצה לנסות בקול.')+
- item('go:cues','spark','איך יודעים אם להמשיך?','שישה מצבים לזיהוי הדדיות עם הסבר לכל בחירה','teal')+
+ item('go:recall','wind','ברח לי חוט השיחה','לחזור להקשיב כשאני מתרגש')+item('go:cues','spark','איך יודעים אם להמשיך?','שישה מצבים לזיהוי הדדיות עם הסבר לכל בחירה','teal')+
  '<div class="chips">'+['שיחה מלאה',...stages].map((t,i)=>chip('filter:'+(i-1),t,filter===i-1)).join('')+'</div>'+
  (filter>=0?card('<h2>'+stages[filter]+'</h2><p>'+lessons[filter][0]+'</p><p>'+lessons[filter][1]+'</p>'):'')+
  '<div class="two">'+scenes.map((s,i)=>item('start:'+i+':'+filter,['chat','sun','book','smile','sound','bolt'][i],s.title,s.intro,['','gold','teal'][i%3])).join('')+'</div>'+btn('go:prep','הכנה למפגש משלי','wind')}
@@ -71,14 +64,14 @@ function prepPage(){let {place:i,step:j}=prep;return title('רגע לפני מפ
  card('<h2>חצי דקה להתארגן</h2><p>הנח את כפות הרגליים על הרצפה. הרפה כתפיים ונשום בנוחות. אפשר לעקוב אחרי העיגול בקצב שנעים לך, או פשוט להסתכל סביב.</p><div class="orb" id="orb">'+(prep.done?'סיימנו':'30 שניות')+'</div><div class="center" id="breath">'+btn('breathe',prep.done?'עוד חצי דקה':'להתחיל','wind')+'</div>')+
  card('<h2>משפט אחד לקחת איתך</h2>'+select('prepPlace','איזה מצב הכי קרוב למפגש שלך?',placeNames,i)+select('prepStep','מה תרצה לתרגל?',stages,j)+select('preferred','סגנון',styleNames,db.style)+sample(i,j,db.style)+'<label>איך זה יישמע במפגש שלך?<textarea id="plan" maxlength="400" placeholder="דמיין את המקום, ונסה גרסה קצרה שתישמע כמוך">'+esc(prep.text)+'</textarea></label><small>הניסוח האישי זמני. הוא ייעלם בסגירת האפליקציה או ברענון.</small><div class="info"><b>אם פתאום יברחו המילים</b><p>מותר לחייך, לעצור ולומר ״רגע, ברח לי מה שרציתי להגיד״. חזור לפרט אחד ששמעת. אם היא עסוקה, אפשר לסיים ב״היה נחמד לדבר, נתראה״.</p></div>'+btn('start:'+i+':'+j,'לעשות חזרה בקול','mic','pri'))}
 function tasksPage(){let n=tasks.filter((_,i)=>done(i)).length;return title('משימות ליום־יום','בחר משימה אחת שמתאימה לך. אפשר להתחיל בחזרה בבית ולהתקדם כשנוח. תרגל פלירטוט רק במפגש מתאים בין מבוגרים וברצון הדדי.')+
- card('<b>'+n+' מתוך '+tasks.length+' משימות שניסית במפגש</b>'+meter(n,tasks.length)+item('task:'+nextTask(),'target',db.planned<0?'הצעה להיום':'המשימה שבחרתי',tasks[nextTask()][0],'gold'))+
+ (latestDay()!==undefined?item('field:'+latestDay(),'book','המשימה מהשיעור האחרון',course[latestDay()].mission,'teal'):item('go:course','book','משימות הקורס','בכל שיעור מחכה לך משימה אישית ליום שלך'))+card('<b>'+n+' מתוך '+tasks.length+' משימות שניסית במפגש</b>'+meter(n,tasks.length)+item('task:'+nextTask(),'target',db.planned<0?'הצעה להיום':'המשימה שבחרתי',tasks[nextTask()][0],'gold'))+
  stages.map((s,j)=>'<section class="stack"><h2>'+s+'</h2><div class="two">'+tasks.map((t,i)=>t[4]===j?item('task:'+i,done(i)?'check':'target',t[0],done(i)?'ניסיתי במפגש':db.log.some(l=>l.kind==='task'&&l.id===i)?'תרגלתי בבית':'לפרטים ולתרגול',done(i)?'teal':''):'').join('')+'</div></section>').join('')}
 function taskPage(){let f=logForm;if(!f)return tasksPage();let t=tasks[f.id];return btn('go:tasks','כל המשימות','target','text')+title(t[0],t[1])+card('<b>דוגמה שאפשר לשנות</b><blockquote>״'+t[3]+'״</blockquote><div class="info green"><b>מה נחשב הצלחה מבחינתי?</b><p>'+t[2]+'</p></div>'+btn('planTask',db.planned===f.id?'להסיר מהתכנון שלי':'לבחור כמשימה שלי','target')+btn('filter:'+t[4],'להתאמן לפני המפגש','chat'))+
  card('<h2>אחרי הניסיון</h2><div class="chips">'+chip('real:0','תרגלתי בבית',f.real===false)+chip('real:1','ניסיתי במפגש',f.real===true)+'</div>'+rating('task',f.after,'כמה נינוח הרגשת?')+noteBox(f.note)+btn('logTask','שמירה ביומן','check','pri','id="logTask" '+(f.real===null?'disabled':'')))}
 function progress(){
  let a=sessions(),b=db.log.filter(x=>x.kind==='task'&&x.real),pairs=a.filter(x=>x.before&&x.after).slice(0,5),avg=k=>(pairs.reduce((v,l)=>v+l[k],0)/pairs.length).toFixed(1);
  return title('ההתקדמות שלי','כל ניסיון נחשב. שים לב מתי קל לך יותר להקשיב ולהגיב, גם אם עדיין יש התרגשות.')+
- card('<div class="numbers"><span><b>'+a.length+'</b>אימונים</span><span><b>'+b.length+'</b>ניסיונות במפגש</span><span><b>'+db.learn.length+'</b>סגנונות שניסיתי</span></div>')+
+ courseProgress()+card('<div class="numbers"><span><b>'+a.length+'</b>אימונים</span><span><b>'+b.length+'</b>ניסיונות במפגש</span><span><b>'+db.learn.length+'</b>סגנונות שניסיתי</span></div>')+
  card('<h2>תחושת נוחות</h2>'+(pairs.length?'<p>ממוצע מתוך 5 לפי דירוגי לפני ואחרי (עד חמישה אימונים אחרונים).</p><b>לפני · '+avg('before')+'</b>'+meter(avg('before'),5)+'<b>אחרי · '+avg('after')+'</b>'+meter(avg('after'),5):'<p>דרג את תחושת הנוחות לפני אימון ואחריו כדי לראות כאן את השינוי. אפשר גם לדלג.</p>')+
  '<h3>כמה פעמים תרגלתי כל שלב?</h3>'+stages.map((s,i)=>'<div class="between"><span>'+s+'</span><b>'+a.filter(l=>l.steps.includes(i)).length+'</b></div>').join(''))+
  card('<h2>משפטים ששמרתי</h2>'+(db.saved.length?db.saved.map(code=>{let [i,j,k]=code.split('-').map(Number);return '<div><b>'+scenes[i].title+' · '+styles[k][0]+'</b>'+sample(i,j,k)+'</div>'}).join(''):'<p>ליד כל דוגמה בסגנונות תוכל ללחוץ על ״שמירת המשפט״ כדי לחזור אליה כאן.</p>'))+
@@ -87,16 +80,16 @@ function installButton(){
  $('#tools').innerHTML=(installed()?'':btn('addHome','התקנה','phone','chip'))+iconBtn('settings','gear','הגדרות והתקנה')
 }
 function installed(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone}
-function settings(){modal('הגדרות והתקנה',card('<h3>נימה במסך הבית</h3>'+(installed()?'<p class="ok">נימה פתוחה כאפליקציה עצמאית.</p>':(install?btn('install','התקנה במכשיר','phone','pri'):'')+'<p>באנדרואיד, פתח את נימה בדפדפן Chrome, לחץ על שלוש הנקודות ובחר ״הוספה למסך הבית״ ואז ״התקנה״ אם האפשרות מוצגת. אם מופיע רק קיצור דרך, זו גישה דרך הדפדפן.</p>')+'<small id="offstate">'+offlineLabel()+'</small>')+card('<h3>פרטיות</h3><p>היומן, ההעדפות והמשפטים השמורים נמצאים בדפדפן הזה במכשיר הזה. כל מי שיש לו גישה לדפדפן שלך יכול לראות אותם. הם חולקים אחסון מקומי עם שאר הדפים באותה כתובת אתר. אין סנכרון בין מכשירים.</p><p>האפליקציה לא שולחת הקלטות או טיוטות לשרת. השמעת דוגמאות משתמשת בקול עברי מקומי, אם מותקן במכשיר. אין ניתוח אוטומטי של השיחה.</p>'+btn('reset','מחיקת כל הנתונים שלי','','text danger')))}
+function settings(){modal('הגדרות והתקנה',card('<h3>נימה במסך הבית</h3>'+(installed()?'<p class="ok">נימה פתוחה כאפליקציה עצמאית.</p>':(install?btn('install','התקנה במכשיר','phone','pri'):'')+'<p>באנדרואיד, פתח את נימה בדפדפן Chrome, לחץ על שלוש הנקודות ובחר ״הוספה למסך הבית״ ואז ״התקנה״ אם האפשרות מוצגת. אם מופיע רק קיצור דרך, זו גישה דרך הדפדפן.</p>')+'<small id="offstate">'+offlineLabel()+'</small>')+card('<h3>פרטיות</h3><p>המחברת, היומן, ההעדפות והמשפטים השמורים נמצאים בדפדפן הזה במכשיר הזה. כל מי שיש לו גישה לדפדפן שלך יכול לראות אותם. הם חולקים אחסון מקומי עם שאר הדפים באותה כתובת אתר. אין סנכרון בין מכשירים.</p><p>האפליקציה לא שולחת הקלטות או טיוטות לשרת. השמעת דוגמאות משתמשת בקול עברי מקומי, אם מותקן במכשיר. אין ניתוח אוטומטי של השיחה.</p>'+btn('reset','מחיקת כל הנתונים שלי','','text danger')))}
 function offlineLabel(){return offline?'קובצי התרגול מוכנים גם בלי חיבור בדפדפן הזה. אפשר לפתוח את נימה ממסך הבית גם במצב טיסה.':'עדיין אין אישור לשימוש ללא חיבור. פתח פעם אחת בדפדפן עם אינטרנט.'}
 function stuck(){modal('אפשר לקחת רגע','<p>הרפה את הלסת ואת הכתפיים. תן לעצמך שנייה. בחר רק דבר אחד להגיד.</p><div class="info stack"><b>אם איבדת את הריכוז</b>״רגע, פספסתי את הסוף. מה אמרת?״<b>אם מתחשק לך להיות כן</b>״קצת התרגשתי וברח לי מה שרציתי להגיד.״<b>אם מתאים לסיים</b>״היה לי נעים לדבר איתך. שיהיה לך יום טוב.״</div>'+btn('close','חזרה לשיחה','','pri'))}
 function render(keep=false){
  let y=scrollY,id=document.activeElement?.id,action=document.activeElement?.dataset?.a;
- route=location.hash.slice(1)||'home';let tab=({cues:'train',style:'styles',talk:'train',task:'tasks',prep:'home'})[route]||route;
+ route=location.hash.slice(1).split('/')[0]||'home';let tab=({lesson:'course',recap:'course',journal:'course',recall:'train',cues:'train',style:'styles',talk:'train',task:'tasks',prep:'home'})[route]||route;
  if(!keep){close();cleanup();stopBreath()}
  $('nav').innerHTML=tabs.map(([r,k,t])=>btn('go:'+r,t,k,r===tab?'active':'',r===tab?'aria-current="page"':'')).join('');
  installButton();
- let pages={home,cues:cuePage,train,styles:stylePage,style:styleDetail,talk,prep:prepPage,tasks:tasksPage,task:taskPage,progress};
+ let pages={home,course:syllabus,lesson:lessonPage,recap:recapPage,journal,recall:recallPage,cues:cuePage,train,styles:stylePage,style:styleDetail,talk,prep:prepPage,tasks:tasksPage,task:taskPage,progress};
  let view=Object.hasOwn(pages,route)?pages[route]:home;
  main.innerHTML='<div class="page '+(route==='home'?'home':['train','styles','tasks'].includes(route)?'':'narrow')+'">'+(!persistent?'<div role="alert">השמירה בדפדפן חסומה. ההתקדמות עלולה להימחק בסגירה.</div>':'')+view()+'</div>';
  if(keep){let el=id?document.getElementById(id):action?document.querySelector('[data-a="'+action+'"]'):null;el?.focus({preventScroll:true});scrollTo(0,y);if(route==='prep'&&timer)tickBreath()}else{main.focus({preventScroll:true});scrollTo(0,0)}
@@ -162,7 +155,7 @@ case 'real':logForm.real=!!n;render(true);break;
 case 'logTask':saveTask();break;
 case 'delete':modal('למחוק את הרישום?','הוא יוסר גם מנתוני ההתקדמות.'+btn('erase:'+n,'למחוק','x','sec danger')+btn('close','לבטל'));break;
 case 'erase':db.log.splice(n,1);db.learn=[...new Set(sessions().flatMap(l=>l.styles||[l.k]))];save();close();render(true);break;
-case 'reset':modal('למחוק את כל הנתונים?','היומן, ההעדפות והמשפטים השמורים יימחקו מהדפדפן הזה. אי אפשר לשחזר אותם.'+btn('wipe','כן, למחוק הכל','x','sec danger')+btn('close','לבטל'));break;
+case 'reset':modal('למחוק את כל הנתונים?','המחברת, היומן, ההעדפות והמשפטים השמורים יימחקו מהדפדפן הזה. אי אפשר לשחזר אותם.'+btn('wipe','כן, למחוק הכל','x','sec danger')+btn('close','לבטל'));break;
 case 'wipe':db=blank();save();cleanup();location.replace(location.pathname+location.search);location.reload();break;
 }});
 window.addEventListener('hashchange',()=>render());
@@ -175,6 +168,7 @@ window.speechSynthesis?.getVoices();
 if(location.pathname==='/nima')history.replaceState(null,'','/nima/'+location.search+location.hash);
 render();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!navigator.serviceWorker.controller)return;toast('גרסה מועדכנת זמינה. בסיום אפשר לסגור ולפתוח שוב')});
  navigator.serviceWorker.register('/nima/sw.js',{scope:'/nima/',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(async r=>{let c=new MessageChannel();c.port1.onmessage=e=>{offline=e.data===true;if($('#offstate'))$('#offstate').textContent=offlineLabel()};r.active?.postMessage('ready',[c.port2])}).catch(()=>{offline=false})
 }
 

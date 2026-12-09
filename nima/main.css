@@ -8,3 +8,27 @@ header{background:#fffcf8;border-bottom:1px solid var(--line)}.bar,main{width:mi
 @media(max-width:620px){.bar,main{width:calc(100% - 32px)}.hero{display:block;background:linear-gradient(#ffbd89,#ffdbc1 58%,#ffe8d6);border-radius:22px}.hero img{position:static;display:block;width:100%;height:clamp(155px,47vw,240px);object-position:center 42%;mask-image:linear-gradient(black 88%,transparent)}.copy{width:100%;padding:6px 19px 19px}.hero h1{margin:7px 0 5px;font-size:1.78rem}.hero .pri{margin-top:15px;width:100%}.hero p{max-width:none}.two{grid-template-columns:minmax(0,1fr)}.tile{min-height:0;padding:11px 4px;justify-content:flex-start;border-radius:16px}.tile small{display:none}.art{width:66px;max-width:87%}.tile b{font-size:.96rem}.grid{gap:7px}.home h2,h2{font-size:1.25rem}.strip small{font-size:.85rem}.badge{width:41px;height:41px;border-radius:13px}.page{gap:16px}.home{gap:21px}.card{padding:16px;border-radius:18px}.big{font-size:1.16rem}.sec,.pri{padding-inline:13px}.between{gap:6px}.chip{padding:7px 12px}.tag{padding:4px 10px}.strip .left{font-size:.82rem}dialog{padding:17px}.stack{gap:13px}.tight{gap:6px}.brand{gap:7px}.home .stack{gap:12px}}
 @media(max-width:350px){.bar,main{width:95%}.grid{grid-template-columns:1fr}.tile{flex-direction:row;justify-content:start;padding:5px 15px}nav button{font-size:.73rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Course reading, practice and notebook */
+.school .copy h1{font-size:clamp(1.82rem,3.2vw,2.52rem);margin:7px 0 11px;text-wrap:pretty}
+.dayline{display:block;color:var(--wine);font-weight:bold;margin-top:17px}
+.syllabus{padding:0 3px}.syllabus .actions{max-width:530px;width:100%}
+.daylist{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:white}
+.dayrow{width:100%;padding:14px 18px;gap:14px;border-radius:0;text-align:start;justify-content:flex-start}
+.dayrow+.dayrow{border-top:1px solid var(--line)}.dayrow b,.dayrow small,.entry summary small{display:block}
+.dayrow small,.entry summary small{font-weight:400}.dayrow.current{background:#ffeadc}.dayrow:hover{background:#faf1ea}
+.daynum{display:grid;place-items:center;min-width:42px;height:42px;border-radius:50%;background:#f6e8ed;color:var(--wine)}.daynum.completed{background:#deefe9;color:#175847}
+.chapter h2{margin:4px 0 6px}.chapter p{color:var(--muted)}
+.lead{font-size:1.15rem;line-height:1.7;color:var(--wine);font-weight:bold}
+.thinking{border-inline-start:3px solid #e6aaa1;padding-inline-start:18px;display:grid;gap:22px;line-height:1.8}
+.thinking b,.pad{font-weight:bold;color:var(--wine)}.pad textarea{font-weight:400;color:var(--ink)}.pad textarea:focus{background:#fffaf6}
+.inset{padding:8px 0 13px}.note{white-space:pre-wrap}.choices{display:grid;gap:9px}
+details[data-reveal] summary,.entry summary{padding:14px 16px;border-radius:14px;background:#f7edea;line-height:1.65}
+details[data-reveal][open] summary{background:#e2f0eb;color:#174e43}
+details[data-reveal]+details[data-reveal],.entry+.entry{border:0}
+.page.narrow .card p{line-height:1.76}.page.narrow .card.stack>p+p{margin-top:0}
+textarea,button,summary{scroll-margin-block:90px}nav button{padding-inline:10px}
+@media(min-width:811px) and (max-width:1000px){nav button{flex-direction:column;gap:2px;font-size:.86rem}}
+@media(max-width:810px){nav button{padding-inline:1px;font-size:.8rem}#tools .chip{padding:6px 12px}.school .copy h1{font-size:1.68rem}.dayline{margin-top:11px}}
+@media(max-width:370px){nav button{font-size:.73rem}.dayrow{padding:12px}.page.narrow .between{flex-wrap:wrap}}
+
